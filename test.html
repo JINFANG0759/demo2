@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jojo OS Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6', // Blue-500 equivalent close to screenshots
+                        sidebar: '#ffffff',
+                        'sidebar-active': '#e6f7ff',
+                        'sidebar-text': '#1f2937',
+                        'sidebar-text-active': '#3b82f6'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .hide { display: none !important; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Tab Active State */
+        .tab-active { color: #3b82f6; border-bottom: 2px solid #3b82f6; font-weight: 500; }
+        .tab-inactive { color: #4b5563; border-bottom: 2px solid transparent; }
+        .tab-inactive:hover { color: #3b82f6; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen overflow-hidden">
+
+    <div id="screen-login" class="w-full h-full flex items-center justify-center bg-blue-50 relative overflow-hidden">
+        <div class="absolute top-20 left-10 opacity-10 text-blue-900 text-9xl"><i class="fa-solid fa-robot"></i></div>
+        <div class="absolute bottom-10 right-20 opacity-10 text-blue-900 text-9xl"><i class="fa-solid fa-comments"></i></div>
+
+        <div class="bg-white p-10 rounded-xl shadow-xl w-[400px] z-10">
+            <div class="text-center mb-8">
+                <img src="https://staging-fe.jojoos.com/assets/JOJOLogo-CNO-Gfgf.png" class="h-16 object-contain mx-auto mb-2" alt="Jojo OS Logo">
+                <h2 class="text-xl font-bold text-slate-700">Jojo OS</h2>
+                <p class="text-slate-400 text-sm mt-1">Login</p>
+            </div>
+
+            <form onsubmit="event.preventDefault(); navigateTo('dashboard');">
+                <div class="mb-4">
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Username *</label>
+                    <input type="text" placeholder="Enter username" class="w-full px-4 py-2 border border-slate-200 rounded-md focus:outline-none focus:border-blue-500 text-sm">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Password *</label>
+                    <div class="relative">
+                        <input type="password" placeholder="Enter password" class="w-full px-4 py-2 border border-slate-200 rounded-md focus:outline-none focus:border-blue-500 text-sm">
+                        <i class="fa-regular fa-eye absolute right-3 top-2.5 text-slate-400 cursor-pointer"></i>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-md transition-colors shadow-md shadow-blue-200">
+                    Login
+                </button>
+            </form>
+
+            <div class="mt-6 border-2 border-dashed border-blue-200 rounded-md p-3 text-center bg-blue-50/50 cursor-pointer hover:bg-blue-50 transition" onclick="navigateTo('register')">
+                <i class="fa-regular fa-building text-slate-500 mr-2"></i>
+                <span class="text-sm text-slate-600 font-medium">Create an new enterprise/Team</span>
+                <i class="fa-solid fa-arrow-pointer text-blue-600 ml-2 animate-bounce"></i>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 flex justify-center w-full">
+            <div class="bg-blue-600 text-white p-6 rounded-t-xl mr-8 max-w-xs shadow-lg transform translate-y-4">
+                <h3 class="font-bold mb-2">Still hustling to find the perfect workspace?</h3>
+                <p class="text-xs opacity-90">Track your work, attendance, and everything else - we've got it all covered.</p>
+                <div class="mt-3 text-xs font-bold text-yellow-300">🚀 Login & take charge!</div>
+            </div>
+            <div class="flex items-end space-x-2 opacity-80">
+                <div class="h-32 w-10 bg-slate-300 rounded-t-lg"></div>
+                <div class="h-24 w-10 bg-slate-400 rounded-t-lg"></div>
+                <div class="h-40 w-12 bg-slate-300 rounded-t-lg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-register" class="w-full h-full bg-white overflow-y-auto hide">
+        <div class="max-w-2xl mx-auto py-10 px-6">
+            <div class="text-center mb-10">
+                <img src="https://staging-fe.jojoos.com/assets/JOJOLogo-CNO-Gfgf.png" class="h-16 object-contain mx-auto mb-2" alt="Jojo OS Logo">
+            </div>
+
+            <h3 class="text-blue-500 font-medium mb-6 text-lg border-b pb-2">Basic Information</h3>
+            
+            <div class="space-y-5">
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Company Name</label>
+                    <div class="col-span-8">
+                        <input type="text" value="Shenzhen Technology Co Ltd" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-blue-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Industry</label>
+                    <div class="col-span-8">
+                        <select class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white outline-none">
+                            <option>Please select</option>
+                            <option>Technology</option>
+                            <option>Finance</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Employee size</label>
+                    <div class="col-span-8">
+                        <select class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white outline-none">
+                            <option>Please select</option>
+                            <option>1-50</option>
+                            <option>50-200</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="text-blue-500 font-medium mt-10 mb-6 text-lg border-b pb-2">Administrator Account</h3>
+            
+            <div class="space-y-5">
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Administrator username</label>
+                    <div class="col-span-8">
+                        <input type="text" class="w-full border border-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Administrator password</label>
+                    <div class="col-span-8">
+                        <input type="password" class="w-full border border-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Re-enter password</label>
+                    <div class="col-span-8">
+                        <input type="password" class="w-full border border-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Administrator Email</label>
+                    <div class="col-span-8 flex gap-2">
+                        <input type="email" class="w-full border border-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-blue-500">
+                        <button class="text-blue-500 text-xs whitespace-nowrap hover:underline">Send verification code</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-12 gap-4 items-center">
+                    <label class="col-span-4 text-right text-sm text-slate-600 font-medium"><span class="text-red-500">*</span> Verification code</label>
+                    <div class="col-span-8">
+                        <input type="text" class="w-32 border border-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center gap-4 mt-12">
+                <button onclick="navigateTo('login')" class="px-8 py-2 border border-slate-300 rounded text-slate-600 hover:bg-slate-50 text-sm">Cancel</button>
+                <button onclick="toggleModal('modal-success', true)" class="px-8 py-2 bg-blue-500 rounded text-white hover:bg-blue-600 text-sm shadow-md">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-success" class="fixed inset-0 bg-black bg-opacity-30 z-50 flex items-center justify-center hide">
+        <div class="bg-white rounded-lg shadow-xl w-96 p-6">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="font-medium text-slate-800">Create an enterprise</h3>
+                <button onclick="toggleModal('modal-success', false)" class="text-slate-400 hover:text-slate-600">&times;</button>
+            </div>
+            <div class="py-6 text-center">
+                <i class="fa-regular fa-circle-check text-green-500 text-4xl mb-4"></i>
+                <p class="text-slate-600">Created successfully!<br>Please log in using the administrator account.</p>
+            </div>
+            <div class="flex justify-center mt-4">
+                <button onclick="toggleModal('modal-success', false); navigateTo('login')" class="px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-dashboard" class="w-full h-full flex hide">
+        
+        <div class="w-60 bg-white border-r border-slate-200 flex flex-col h-full flex-shrink-0 z-20">
+            <div class="h-16 flex items-center px-6 border-b border-slate-100">
+                <img src="https://staging-fe.jojoos.com/assets/JOJOLogo-CNO-Gfgf.png" class="h-10 object-contain" alt="Jojo OS Logo">
+            </div>
+
+            <div class="flex-1 overflow-y-auto py-4 space-y-1">
+
+             
+                <div class="mt-2">
+                    <div onclick="toggleSubmenu('settings-sub')" class="nav-item px-4 py-2 mx-2 rounded text-slate-600 hover:bg-slate-100 cursor-pointer text-sm font-medium flex justify-between items-center">
+                        <div><i class="fa-solid fa-gear w-6 text-center"></i> Employee Management</div>
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                    <div id="settings-sub" class="pl-10 pr-2 mt-1 space-y-1">
+                        <div onclick="switchMainContent('roster')" class="px-2 py-1.5 rounded text-slate-500 hover:text-blue-600 hover:bg-blue-50 cursor-pointer text-xs">Roster</div>
+                    </div>                   
+                    <div onclick="toggleSubmenu('settings-sub')" class="nav-item px-4 py-2 mx-2 rounded text-slate-600 hover:bg-slate-100 cursor-pointer text-sm font-medium flex justify-between items-center">
+                        <div><i class="fa-solid fa-gear w-6 text-center"></i> Settings</div>
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                    <div id="settings-sub" class="pl-10 pr-2 mt-1 space-y-1">
+                        <div onclick="switchMainContent('admin-list')" class="px-2 py-1.5 rounded text-slate-500 hover:text-blue-600 hover:bg-blue-50 cursor-pointer text-xs">Administrator list</div>
+                        <div onclick="switchMainContent('countries')" class="px-2 py-1.5 rounded text-slate-500 hover:text-blue-600 hover:bg-blue-50 cursor-pointer text-xs">Countries</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 relative">
+            
+            <div class="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 flex-shrink-0">
+                <div class="flex items-center space-x-4">
+                    <button class="text-slate-400 hover:text-blue-500"><i class="fa-solid fa-bars"></i></button>
+                    <div class="bg-blue-100 text-blue-600 text-xs px-2 py-1 rounded flex items-center gap-1">
+                        <div class="w-2 h-2 rounded-full bg-red-500"></div> CN Time 10:07:05 am
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="ctrl + /" class="pl-8 pr-4 py-1.5 bg-slate-100 border-none rounded-full text-xs w-48 focus:ring-1 ring-blue-300 outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2 text-slate-400 text-xs"></i>
+                    </div>
+                    <div class="w-8 h-8 bg-blue-400 rounded-full text-white flex items-center justify-center font-bold text-sm cursor-pointer">A</div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-auto p-4 relative">
+                
+                <div id="content-roster" class="bg-white rounded shadow-sm h-full flex flex-col">
+                    <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                        <div class="relative w-64">
+                            <input type="text" placeholder="Try typing 'new'" class="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded text-sm focus:border-blue-400 outline-none">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1.5 border border-slate-200 rounded text-slate-600 text-sm hover:bg-slate-50"><i class="fa-solid fa-filter mr-1"></i> Filter</button>
+                            <button class="px-3 py-1.5 border border-slate-200 rounded text-slate-600 text-sm hover:bg-slate-50">Batch</button>
+                            <button class="px-4 py-1.5 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 shadow-sm">New</button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 sticky top-0 z-10">
+                                <tr>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">No.</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Employee Name</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Branch</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Department</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Joining Date</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Username</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Email</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Status</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-slate-700">
+                                <tr class="hover:bg-blue-50/50 border-b border-slate-100">
+                                    <td class="p-3">1</td>
+                                    <td class="p-3">zhangshan</td>
+                                    <td class="p-3">Vietnam</td>
+                                    <td class="p-3">Finance</td>
+                                    <td class="p-3">2025-01-01</td>
+                                    <td class="p-3">zhangshan</td>
+                                    <td class="p-3">zhangshan@gmail.com</td>
+                                    <td class="p-3"><span class="bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs">Probation</span></td>
+                                    <td class="p-3"><a href="#" onclick="switchMainContent('employee-detail')" class="text-blue-500 hover:underline">View</a></td>
+                                </tr>
+                                <tr class="hover:bg-blue-50/50 border-b border-slate-100">
+                                    <td class="p-3">2</td>
+                                    <td class="p-3">lisi</td>
+                                    <td class="p-3">Taiwan</td>
+                                    <td class="p-3">Accounts</td>
+                                    <td class="p-3">2025-01-01</td>
+                                    <td class="p-3">lisi</td>
+                                    <td class="p-3">lisi@gmail.com</td>
+                                    <td class="p-3"><span class="bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded text-xs">Probation</span></td>
+                                    <td class="p-3"><a href="#" onclick="switchMainContent('employee-detail')" class="text-blue-500 hover:underline">View</a></td>
+                                </tr>
+                                <tr class="hover:bg-blue-50/50 border-b border-slate-100">
+                                    <td class="p-3">3</td>
+                                    <td class="p-3">wangwu</td>
+                                    <td class="p-3">China</td>
+                                    <td class="p-3">Engineering</td>
+                                    <td class="p-3">2025-01-01</td>
+                                    <td class="p-3">wangwu</td>
+                                    <td class="p-3">wangwu@gmail.com</td>
+                                    <td class="p-3"><span class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-xs">Regularization</span></td>
+                                    <td class="p-3"><a href="#" onclick="switchMainContent('employee-detail')" class="text-blue-500 hover:underline">View</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="content-employee-detail" class="bg-white rounded shadow-sm h-full flex flex-col hide overflow-auto">
+                    <div class="p-6 border-b border-slate-100 flex items-start justify-between bg-white sticky top-0 z-20">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-blue-400 rounded-full flex items-center justify-center text-white text-xl font-bold">ZS</div>
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-800">Zhang San</h2>
+                                <p class="text-xs text-slate-500">Vietnam/Marketing Department/Marketing Specialist</p>
+                            </div>
+                        </div>
+                        <button onclick="switchMainContent('roster')" class="text-blue-500 text-sm hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i> back</button>
+                    </div>
+
+                    <div class="px-6 border-b border-slate-100 sticky top-[88px] bg-white z-10 flex space-x-6 text-sm">
+                        <button onclick="switchTab('personal')" id="tab-btn-personal" class="py-3 tab-active">Personal Information</button>
+                        <button onclick="switchTab('attendance')" id="tab-btn-attendance" class="py-3 tab-inactive">Attendance</button>
+                        <button onclick="switchTab('compensation')" id="tab-btn-compensation" class="py-3 tab-inactive">Compensation</button>
+                        <button onclick="switchTab('performance')" id="tab-btn-performance" class="py-3 tab-inactive">Performance</button>
+                        <button onclick="switchTab('log')" id="tab-btn-log" class="py-3 tab-inactive">Operation Log</button>
+                    </div>
+
+                    <div id="tab-content-personal" class="p-8">
+                        <div class="grid grid-cols-2 gap-x-20 gap-y-8 max-w-4xl">
+                            <div class="col-span-2 text-blue-500 font-medium border-b pb-2">Basic Information</div>
+                            <div><p class="text-xs text-slate-500">Family Name</p><p class="font-medium">shan</p></div>
+                            <div><p class="text-xs text-slate-500">First Name</p><p class="font-medium">zhan</p></div>
+                            <div><p class="text-xs text-slate-500">Branches</p><p class="font-medium">China</p></div>
+                            <div><p class="text-xs text-slate-500">Department</p><p class="font-medium">Marketing Department</p></div>
+                            <div><p class="text-xs text-slate-500">Email</p><p class="font-medium">zhanshan@gmail.com</p></div>
+                            
+                            <div class="col-span-2 text-blue-500 font-medium border-b pb-2 mt-4">Job Information</div>
+                            <div><p class="text-xs text-slate-500">Work Mode</p><p class="font-medium">Onsite</p></div>
+                            <div><p class="text-xs text-slate-500">Employee Status</p><p class="font-medium">Resignation</p></div>
+                            <div><p class="text-xs text-slate-500">Probationary period</p><p class="font-medium">3 months</p></div>
+
+                            <div class="col-span-2 text-blue-500 font-medium border-b pb-2 mt-4">Personal Information</div>
+                            <div><p class="text-xs text-slate-500">Gender</p><p class="font-medium">Male</p></div>
+                            <div><p class="text-xs text-slate-500">Date of Birth</p><p class="font-medium">1997-10-01</p></div>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-attendance" class="p-8 hide">
+                        <h4 class="text-sm font-medium mb-4">2025 Dec Attendance Stats</h4>
+                        <div class="grid grid-cols-4 gap-4 mb-8">
+                            <div class="bg-blue-50 p-4 rounded text-center border border-blue-100">
+                                <p class="text-xs text-slate-500">Attendance Days</p>
+                                <p class="text-xl font-bold text-blue-600">13</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded text-center border border-blue-100">
+                                <p class="text-xs text-slate-500">Missing Punch</p>
+                                <p class="text-xl font-bold text-blue-600">13</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded text-center border border-blue-100">
+                                <p class="text-xs text-slate-500">Late (Times)</p>
+                                <p class="text-xl font-bold text-blue-600">13</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded text-center border border-blue-100">
+                                <p class="text-xs text-slate-500">Early Leave</p>
+                                <p class="text-xl font-bold text-blue-600">13</p>
+                            </div>
+                        </div>
+                        <h4 class="text-sm font-medium mb-4">Leave Statistics</h4>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="bg-slate-50 p-4 rounded text-center border border-slate-200">
+                                <p class="text-xs text-slate-500">Total Allocated</p>
+                                <p class="text-xl font-bold text-slate-700">0</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded text-center border border-slate-200">
+                                <p class="text-xs text-slate-500">Total Remaining</p>
+                                <p class="text-xl font-bold text-slate-700">0</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded text-center border border-slate-200">
+                                <p class="text-xs text-slate-500">Total Used</p>
+                                <p class="text-xl font-bold text-slate-700">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-content-compensation" class="p-8 hide">
+                        <h4 class="text-blue-500 text-sm mb-4">PAYSLIPS</h4>
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-3 text-xs font-medium border-b">No.</th>
+                                    <th class="p-3 text-xs font-medium border-b">Generated Date</th>
+                                    <th class="p-3 text-xs font-medium border-b">Gross Earnings</th>
+                                    <th class="p-3 text-xs font-medium border-b">Total Deductions</th>
+                                    <th class="p-3 text-xs font-medium border-b">Net Payable</th>
+                                    <th class="p-3 text-xs font-medium border-b">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="p-3 text-sm">1</td>
+                                    <td class="p-3 text-sm">2025-12-01</td>
+                                    <td class="p-3 text-sm">***</td>
+                                    <td class="p-3 text-sm">***</td>
+                                    <td class="p-3 text-sm">***</td>
+                                    <td class="p-3 text-sm text-blue-500 cursor-pointer">Download</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                     <div id="tab-content-performance" class="p-8 hide">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-3 text-xs font-medium border-b">Performance Time</th>
+                                    <th class="p-3 text-xs font-medium border-b">Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-3 text-sm text-slate-400" colspan="2">No data available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="tab-content-log" class="p-8 hide">
+                         <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-3 text-xs font-medium border-b">Time</th>
+                                    <th class="p-3 text-xs font-medium border-b">Operator</th>
+                                    <th class="p-3 text-xs font-medium border-b">Module</th>
+                                    <th class="p-3 text-xs font-medium border-b">Content</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="p-3 text-sm text-slate-400" colspan="4">No logs yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <div id="content-admin-list" class="bg-white rounded shadow-sm h-full flex flex-col hide">
+                    <div class="p-6 border-b border-slate-100">
+                        <h2 class="text-lg font-bold text-blue-600">Administrator List</h2>
+                        <p class="text-xs text-slate-500">Has all administrative permissions</p>
+                    </div>
+                    <div class="flex-1 overflow-auto p-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">No.</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Username</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Email</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Branches</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Department</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Creation Time</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-slate-700">
+                                <tr class="hover:bg-blue-50/50 border-b border-slate-100">
+                                    <td class="p-3">1</td>
+                                    <td class="p-3">zhangshan</td>
+                                    <td class="p-3">zhanshan@gmail.com</td>
+                                    <td class="p-3">-</td>
+                                    <td class="p-3">-</td>
+                                    <td class="p-3">2025-12-15</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50/50 border-b border-slate-100">
+                                    <td class="p-3">2</td>
+                                    <td class="p-3">lisi</td>
+                                    <td class="p-3">lisi@gmail.com</td>
+                                    <td class="p-3">Taiwan</td>
+                                    <td class="p-3">Technical Department</td>
+                                    <td class="p-3">2025-12-20</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="content-countries" class="bg-white rounded shadow-sm h-full flex flex-col hide">
+                    <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                        <div class="font-bold text-blue-600 flex items-center gap-2">
+                            <i class="fa-solid fa-earth-americas"></i> Countries
+                        </div>
+                        <div>
+                            <button onclick="toggleModal('modal-country', true)" class="bg-blue-500 text-white px-4 py-1.5 rounded hover:bg-blue-600 ml-4 shadow-sm text-sm">+ Add Country</button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-auto p-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Country Name</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Country Code</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Time Zones</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Currency</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Phone</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Status</th>
+                                    <th class="p-3 text-xs font-medium text-slate-500 border-b">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-slate-700">
+                                <tr class="hover:bg-blue-50/50 border-b border-slate-100">
+                                    <td class="p-3">Vietnam</td>
+                                    <td class="p-3">VN</td>
+                                    <td class="p-3">Asia/Ho_Chi_Minh</td>
+                                    <td class="p-3">VND</td>
+                                    <td class="p-3">+84</td>
+                                    <td class="p-3"><span class="text-green-600">Enabled</span></td>
+                                    <td class="p-3 text-blue-500 cursor-pointer">Edit</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50/50 border-b border-slate-100">
+                                    <td class="p-3">Taiwan</td>
+                                    <td class="p-3">TW</td>
+                                    <td class="p-3">Asia/Taipei</td>
+                                    <td class="p-3">TWD</td>
+                                    <td class="p-3">+886</td>
+                                    <td class="p-3"><span class="text-green-600">Enabled</span></td>
+                                    <td class="p-3 text-blue-500 cursor-pointer">Edit</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-country" class="fixed inset-0 bg-black bg-opacity-30 z-50 flex items-center justify-center hide">
+        <div class="bg-white rounded-lg shadow-xl w-[500px]">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="font-medium text-slate-800">Add Country</h3>
+                <button onclick="toggleModal('modal-country', false)" class="text-slate-400 hover:text-slate-600">&times;</button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Country Name <span class="text-red-500">*</span></label>
+                    <input type="text" placeholder="Type here" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Country Code <span class="text-red-500">*</span></label>
+                    <input type="text" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Time Zones <span class="text-red-500">*</span></label>
+                    <select class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-blue-500 outline-none"><option></option></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Currency <span class="text-red-500">*</span></label>
+                    <input type="text" class="w-full border border-slate-300 rounded px-3 py-2 text-sm focus:border-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Status <span class="text-red-500">*</span></label>
+                    <div class="w-10 h-5 bg-green-500 rounded-full relative cursor-pointer"><div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div></div>
+                </div>
+            </div>
+            <div class="p-4 border-t flex justify-end gap-3">
+                <button onclick="toggleModal('modal-country', false)" class="px-4 py-2 border border-slate-300 rounded text-slate-600 text-sm">Cancel</button>
+                <button onclick="toggleModal('modal-country', false)" class="px-4 py-2 bg-blue-500 text-white rounded text-sm hover:bg-blue-600">Create Country</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Logic
+        function navigateTo(screenId) {
+            // Hide all screens
+            document.getElementById('screen-login').classList.add('hide');
+            document.getElementById('screen-register').classList.add('hide');
+            document.getElementById('screen-dashboard').classList.add('hide');
+            
+            // Show target
+            document.getElementById('screen-' + screenId).classList.remove('hide');
+
+            if (screenId === 'dashboard') {
+                // Default to roster on dashboard load
+                switchMainContent('roster');
+            }
+        }
+
+        // Dashboard Content Switcher
+        function switchMainContent(contentId) {
+            // Hide all dashboard content
+            const contents = ['roster', 'employee-detail', 'admin-list', 'countries'];
+            contents.forEach(id => {
+                document.getElementById('content-' + id).classList.add('hide');
+            });
+
+            // Show target
+            document.getElementById('content-' + contentId).classList.remove('hide');
+
+            // Reset Tabs if entering employee detail
+            if (contentId === 'employee-detail') {
+                switchTab('personal');
+            }
+        }
+
+        // Employee Detail Tab Switcher
+        function switchTab(tabId) {
+            const tabs = ['personal', 'attendance', 'compensation', 'performance', 'log'];
+            
+            tabs.forEach(t => {
+                // Style buttons
+                const btn = document.getElementById('tab-btn-' + t);
+                if (t === tabId) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('tab-inactive');
+                } else {
+                    btn.classList.add('tab-inactive');
+                    btn.classList.remove('tab-active');
+                }
+                
+                // Toggle content
+                const content = document.getElementById('tab-content-' + t);
+                if (t === tabId) {
+                    content.classList.remove('hide');
+                } else {
+                    content.classList.add('hide');
+                }
+            });
+        }
+
+        // Modal Logic
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (show) {
+                modal.classList.remove('hide');
+            } else {
+                modal.classList.add('hide');
+            }
+        }
+
+        // Submenu Logic
+        function toggleSubmenu(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hide')) {
+                el.classList.remove('hide');
+            } else {
+                // el.classList.add('hide'); // Commented out to keep open for demo
+            }
+        }
+    </script>
+</body>
+</html>
